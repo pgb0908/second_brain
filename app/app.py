@@ -87,8 +87,10 @@ def save_text(folder, name, tags, content, overwrite):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content + "\n")
+    start_build()
     return (f"저장했습니다: `{os.path.relpath(path, ROOT)}`. 바로 검색할 수 있고, "
-            "위키는 '위키' 탭에서 생성하세요."), gr.update(choices=folders())
+            "위키는 백그라운드에서 정리합니다(자료 하나에 30초 정도). 진행 상황은 '위키' 탭에서 볼 수 있습니다."), \
+        gr.update(choices=folders())
 
 
 def save_files(files, folder, overwrite):
@@ -112,7 +114,8 @@ def save_files(files, folder, overwrite):
         done.append(os.path.relpath(path, ROOT))
     msg = ""
     if done:
-        msg += "저장했습니다: " + ", ".join(f"`{d}`" for d in done)
+        start_build()
+        msg += "저장했습니다: " + ", ".join(f"`{d}`" for d in done) + ". 위키는 백그라운드에서 정리합니다."
     if skipped:
         msg += ("\n\n" if msg else "") + "건너뜀: " + ", ".join(skipped)
     return msg, gr.update(choices=folders())
@@ -122,34 +125,64 @@ def save_files(files, folder, overwrite):
 # 위키 생성
 # ---------------------------------------------------------------------------
 
-_build = {"proc": None, "log": ""}
+_build = {"proc": None, "log": "", "pending": False, "pending_all": False}
 _build_lock = threading.Lock()
 
 
-def run_build(rebuild_all):
-    """wiki_build.py를 실행하고 출력을 그대로 보여 준다. 동시에 하나만 돈다."""
+def start_build(rebuild_all: bool = False) -> subprocess.Popen:
+    """위키 생성을 백그라운드에서 시작한다. 동시에 하나만 돈다.
+
+    이미 돌고 있으면 끝난 뒤 한 번 더 돌도록 예약한다. 실행 중에 저장된 자료도 빠지지 않게 하기 위해서다.
+    """
     with _build_lock:
         proc = _build["proc"]
-        if proc is None or proc.poll() is not None:
-            cmd = [sys.executable, "-u", BUILD_SCRIPT, "--root", ROOT] + (["--all"] if rebuild_all else [])
-            proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, bufsize=1)
-            _build.update(proc=proc, log="")
-            threading.Thread(target=_read_output, args=(proc,), daemon=True).start()
-        else:
-            _build["log"] += "\n(이미 실행 중입니다. 진행 상황을 이어서 보여 줍니다.)\n"
-    while True:
-        yield _build["log"]
-        if proc.poll() is not None:
-            time.sleep(0.3)
-            yield _build["log"] + ("\n완료" if proc.returncode == 0 else f"\n종료 코드 {proc.returncode}")
-            return
-        time.sleep(1)
+        if proc is not None and proc.poll() is None:
+            _build["pending"] = True
+            _build["pending_all"] = _build["pending_all"] or rebuild_all
+            return proc
+        cmd = [sys.executable, "-u", BUILD_SCRIPT, "--root", ROOT] + (["--all"] if rebuild_all else [])
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, bufsize=1)
+        _build.update(proc=proc, log=_build["log"] if _build["pending"] else "", pending=False, pending_all=False)
+        threading.Thread(target=_read_output, args=(proc,), daemon=True).start()
+        return proc
 
 
 def _read_output(proc):
     for line in proc.stdout:
         _build["log"] += line
+    proc.wait()
+    _build["log"] += "완료\n" if proc.returncode == 0 else f"종료 코드 {proc.returncode}\n"
+    with _build_lock:
+        again, again_all = _build["pending"], _build["pending_all"]
+    if again:
+        _build["log"] += "\n(실행 중에 저장된 자료가 있어 한 번 더 정리합니다)\n"
+        start_build(again_all)
+
+
+def building() -> bool:
+    proc = _build["proc"]
+    return (proc is not None and proc.poll() is None) or _build["pending"]
+
+
+def run_build(rebuild_all):
+    """버튼: 위키 생성을 시작하거나, 이미 돌고 있으면 진행 상황을 보여 준다."""
+    if not building():
+        start_build(rebuild_all)
+    elif rebuild_all:
+        start_build(True)  # 끝난 뒤 전체 다시 생성 예약
+    yield from watch_build()
+
+
+def watch_build():
+    """진행 상황을 끝날 때까지 보여 준다."""
+    while True:
+        yield _build["log"]
+        if not building():
+            time.sleep(0.3)
+            yield _build["log"]
+            return
+        time.sleep(1)
 
 
 # ---------------------------------------------------------------------------
@@ -243,12 +276,15 @@ with gr.Blocks(title="Second Brain") as demo:
         upload_btn.click(save_files, [upload, folder, overwrite], [input_msg, folder])
 
     with gr.Tab("위키"):
-        gr.Markdown("새로 넣거나 바뀐 raw 자료만 로컬 Gemma로 정리합니다. 자료 하나에 30초 정도 걸립니다.")
+        gr.Markdown("'자료 입력'에서 저장하면 자동으로 정리됩니다. VS Code로 raw/를 직접 고쳤을 때는 "
+                    "'위키 생성'을 누르세요. 새로 넣거나 바뀐 자료만 정리하며, 자료 하나에 30초 정도 걸립니다.")
         with gr.Row():
             build_btn = gr.Button("위키 생성", variant="primary")
             rebuild_all = gr.Checkbox(False, label="전체 다시 생성 (프롬프트를 고친 뒤)")
         build_log = gr.Textbox(label="진행 상황", lines=18, max_lines=30, autoscroll=True)
+        watch_btn = gr.Button("진행 상황 보기", scale=0)
         build_btn.click(run_build, [rebuild_all], build_log)
+        watch_btn.click(watch_build, None, build_log)
 
     with gr.Tab("자료 보기"):
         with gr.Row():

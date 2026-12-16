@@ -4,5 +4,8 @@ __pycache__/
 
 # 원본 자료와 그로부터 생성한 위키는 개인 업무 자료라 커밋하지 않는다
 # (위키·임베딩은 raw/만 있으면 tools/wiki_build.py --all로 다시 만들 수 있다)
-raw/
-wiki/
+/raw/
+/wiki/
+
+# 평가용 자료(evals/fixture/raw/)는 지어낸 자료라 커밋한다. 생성된 위키만 뺀다
+evals/fixture/wiki/

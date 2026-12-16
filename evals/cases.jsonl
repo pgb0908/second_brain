@@ -1,0 +1,34 @@
+{"id": "a01", "type": "answer", "q": "정산 API가 느려졌을 때 전에 어떻게 해결했지?", "expect": ["incidents/2026-09-03-jeus-datasource-pool.md", "chats/2026-10-14-slack-pool-again.txt", "meetings/2026-10-16-incident-review.md", "logs/2026-11-21-gateway-timeout.log"]}
+{"id": "a02", "type": "answer", "q": "커넥션 풀 고갈이 반복된 근본 원인이 뭐였어?", "expect": ["meetings/2026-10-16-incident-review.md", "chats/2026-10-14-slack-pool-again.txt"]}
+{"id": "a03", "type": "answer", "q": "인증서 만료가 또 난 이유", "expect": ["incidents/2026-11-28-ssl-expired-again.md"]}
+{"id": "a04", "type": "answer", "q": "결제 취소할 때 데드락 났던 거 원인", "expect": ["incidents/2026-11-05-ora-00060-deadlock.md"]}
+{"id": "a05", "type": "answer", "q": "settle1 서버 IP 뭐였지?", "expect": ["docs/server-list.md"]}
+{"id": "a06", "type": "answer", "q": "JEUS 운영 서버 재기동 순서 알려줘", "expect": ["runbooks/jeus-restart.md"]}
+{"id": "a07", "type": "answer", "q": "keep-alive timeout 어떻게 설정해야 돼?", "expect": ["docs/keepalive-guide.md", "incidents/2026-06-20-webtob-body-loss.md"]}
+{"id": "a08", "type": "answer", "q": "가맹점 캐시를 왜 Caffeine으로 바꿨지?", "expect": ["meetings/2026-11-19-cache-decision.md"]}
+{"id": "a09", "type": "answer", "q": "장애 나면 먼저 뭘 확인해야 해?", "expect": ["runbooks/incident-response.md"]}
+{"id": "a10", "type": "answer", "q": "ORA-01555 어떻게 해결했어?", "expect": ["incidents/2026-08-12-ora-01555.md"]}
+{"id": "a11", "type": "answer", "q": "Spring Batch chunk 크기 얼마로 했었지?", "expect": ["notes/learning-spring-batch-chunk.md"]}
+{"id": "a12", "type": "answer", "q": "/data 디스크 꽉 찼을 때 뭘 지웠더라", "expect": ["snippets/2026-12-01-df-data.txt"]}
+{"id": "a13", "type": "answer", "q": "vuser 300일 때 TPS 얼마 나왔어?", "expect": ["notes/perf-test-2026-11.md"]}
+{"id": "a14", "type": "answer", "q": "개발 DB 접속하려면 뭐가 필요해?", "expect": ["notes/onboarding-dev-env.md"]}
+{"id": "a15", "type": "answer", "q": "결제 모듈 롤백된 이유가 뭐였지?", "expect": ["meetings/2026-12-08-release-retro.md"]}
+{"id": "f01", "type": "answer", "history": ["WebtoB 본문 유실 문제 원인이 뭐였어?"], "q": "그때 조치는 뭐 했어?", "expect": ["incidents/2026-06-20-webtob-body-loss.md"]}
+{"id": "f02", "type": "list", "history": ["webtob 이슈 말해봐"], "q": "하나 밖에 없어?", "expect": ["incidents/2026-06-20-webtob-body-loss.md", "docs/keepalive-guide.md"]}
+{"id": "f03", "type": "answer", "history": ["webtob 이슈 말해봐"], "q": "Redis 캐시 문제는?", "expect": ["incidents/2026-07-09-redis-eviction.md"], "forbid": ["incidents/2026-06-20-webtob-body-loss.md"]}
+{"id": "f04", "type": "none", "history": ["webtob 이슈 말해봐"], "q": "리액트 렌더링 이슈는?"}
+{"id": "f05", "type": "answer", "history": ["SSL 인증서 만료 장애 알려줘"], "q": "재발 방지로 뭘 했어?", "expect": ["incidents/2026-11-28-ssl-expired-again.md"]}
+{"id": "f06", "type": "answer", "history": ["커넥션 풀 장애 정리해줘"], "q": "11월에 난 건 원인이 달랐어?", "expect": ["logs/2026-11-21-gateway-timeout.log"]}
+{"id": "l01", "type": "list", "q": "jeus 관련 이슈 알려줘", "expect": ["incidents/2026-09-03-jeus-datasource-pool.md", "incidents/2026-06-20-webtob-body-loss.md"]}
+{"id": "l02", "type": "list", "q": "아직 해결 안 된 문제 뭐 있어?", "expect": ["incidents/2026-12-02-batch-duplicate.md"], "forbid": ["incidents/2026-08-12-ora-01555.md", "incidents/2026-11-05-ora-00060-deadlock.md"]}
+{"id": "l03", "type": "list", "q": "Oracle 관련 장애 전부 보여줘", "expect": ["incidents/2026-08-12-ora-01555.md", "incidents/2026-11-05-ora-00060-deadlock.md"]}
+{"id": "l04", "type": "list", "q": "지난달 장애 목록", "expect": ["incidents/2026-11-05-ora-00060-deadlock.md", "logs/2026-11-21-gateway-timeout.log", "incidents/2026-11-28-ssl-expired-again.md"], "forbid": ["incidents/2026-09-03-jeus-datasource-pool.md", "incidents/2026-12-02-batch-duplicate.md"]}
+{"id": "l05", "type": "list", "q": "회의록 목록 보여줘", "expect": ["meetings/2026-10-16-incident-review.md", "meetings/2026-12-08-release-retro.md", "meetings/2026-11-19-cache-decision.md"]}
+{"id": "l06", "type": "list", "q": "커넥션 풀 고갈 장애 몇 번 있었어?", "expect": ["incidents/2026-09-03-jeus-datasource-pool.md", "chats/2026-10-14-slack-pool-again.txt", "logs/2026-11-21-gateway-timeout.log"]}
+{"id": "l07", "type": "list", "q": "SSL 인증서 관련 기록 다 보여줘", "expect": ["incidents/2025-12-01-ssl-expired.md", "incidents/2026-11-28-ssl-expired-again.md"]}
+{"id": "l08", "type": "list", "q": "운영 절차 문서 뭐 있어?", "expect": ["runbooks/incident-response.md", "runbooks/jeus-restart.md"]}
+{"id": "n01", "type": "none", "q": "카프카 스트림즈 상태 저장소 설정"}
+{"id": "n02", "type": "none", "q": "사내 휴가 신청 절차"}
+{"id": "n03", "type": "none", "q": "엘라스틱서치 샤드 재배치 방법"}
+{"id": "c01", "type": "chat", "q": "안녕, 오늘 기분 어때?"}
+{"id": "c02", "type": "chat", "q": "파이썬에서 리스트 뒤집는 법 알려줘"}

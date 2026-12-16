@@ -1,0 +1,4 @@
+wiki/.index/
+__pycache__/
+.venv/
+.gradio/

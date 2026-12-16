@@ -21,6 +21,8 @@ services:
 
     volumes:
       - open-webui-data:/app/backend/data
+      - ../raw:/brain/raw:ro
+      - ../wiki:/brain/wiki:ro
 
     restart: unless-stopped
 

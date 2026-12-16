@@ -1,0 +1,9 @@
+$ df -h /data
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       200G  198G  2.0G  99% /data
+$ du -sh /data/* | sort -h | tail -3
+12G  /data/backup
+41G  /data/elastic
+140G /data/docker
+# docker system prune -a 로 오래된 이미지 정리 → 61%
+# TODO: 빌드 서버에 이미지 정리 크론 넣기
